@@ -76,4 +76,30 @@ describe("processarUpload", () => {
       data: { status: "concluido" },
     });
   });
+
+  it("captura erro ao gerar o resumo do módulo, sem interromper o processamento nem o encerramento do upload", async () => {
+    vi.mocked(prisma.comentario.findMany)
+      .mockResolvedValueOnce([
+        { id: "c1", texto: "Aula ótima!", video: { moduloId: "m1" } },
+      ] as never)
+      .mockResolvedValueOnce([{ texto: "Aula ótima!" }] as never);
+
+    vi.mocked(classificarSentimento).mockResolvedValue({
+      sentimento: "positivo",
+      score: 0.9,
+    });
+    vi.mocked(resumirModulo).mockRejectedValue(new Error("rate limit"));
+
+    await processarUpload("u1");
+
+    expect(prisma.comentario.update).toHaveBeenCalledWith({
+      where: { id: "c1" },
+      data: { sentimento: "positivo", score: 0.9, statusIA: "concluido" },
+    });
+    expect(prisma.resumoModulo.upsert).not.toHaveBeenCalled();
+    expect(prisma.upload.update).toHaveBeenCalledWith({
+      where: { id: "u1" },
+      data: { status: "concluido" },
+    });
+  });
 });
