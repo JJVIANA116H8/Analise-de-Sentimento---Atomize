@@ -24,6 +24,16 @@ describe("classificarSentimento", () => {
 
     expect(resultado).toEqual({ sentimento: "positivo", score: 0.92 });
   });
+
+  it("rejeita quando a resposta da IA não é do tipo texto", async () => {
+    mockCreate.mockResolvedValue({
+      content: [{ type: "tool_use" }],
+    });
+
+    await expect(classificarSentimento("x")).rejects.toThrow(
+      "Resposta inesperada da IA."
+    );
+  });
 });
 
 describe("resumirModulo", () => {
