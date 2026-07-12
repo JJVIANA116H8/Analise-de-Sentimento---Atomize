@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Curso {
+  id      String   @id @default(cuid())
+  nome    String   @unique
+  modulos Modulo[]
+}
+
+model Modulo {
+  id       String        @id @default(cuid())
+  nome     String
+  cursoId  String
+  curso    Curso         @relation(fields: [cursoId], references: [id])
+  videos   Video[]
+  resumo   ResumoModulo?
+
+  @@unique([cursoId, nome])
+}
+
+model Video {
+  id          String       @id @default(cuid())
+  titulo      String
+  moduloId    String
+  modulo      Modulo       @relation(fields: [moduloId], references: [id])
+  comentarios Comentario[]
+
+  @@unique([moduloId, titulo])
+}
+
+model Comentario {
+  id       String   @id @default(cuid())
+  texto    String
+  data     DateTime
+  sentimento String?
+  score    Float?
+  statusIA String   @default("pendente")
+  videoId  String
+  video    Video    @relation(fields: [videoId], references: [id])
+  uploadId String
+  upload   Upload   @relation(fields: [uploadId], references: [id])
+}
+
+model ResumoModulo {
+  id          String   @id @default(cuid())
+  moduloId    String   @unique
+  modulo      Modulo   @relation(fields: [moduloId], references: [id])
+  resumoTexto String
+  temas       String[]
+  geradoEm    DateTime @default(now())
+}
+
+model Upload {
+  id          String       @id @default(cuid())
+  arquivoNome String
+  status      String       @default("processando")
+  criadoEm    DateTime     @default(now())
+  totalLinhas Int
+  comentarios Comentario[]
+}
