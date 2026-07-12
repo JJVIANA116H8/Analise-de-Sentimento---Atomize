@@ -17,7 +17,6 @@ export function ProcessingStatus({ uploadId }: { uploadId: string }) {
 
   useEffect(() => {
     let cancelado = false;
-    let intervalo: ReturnType<typeof setInterval> | undefined;
 
     async function consultar() {
       try {
@@ -26,7 +25,7 @@ export function ProcessingStatus({ uploadId }: { uploadId: string }) {
 
         if (!resposta.ok) {
           setErro("Não foi possível verificar o status do processamento.");
-          if (intervalo) clearInterval(intervalo);
+          clearInterval(intervalo);
           return;
         }
 
@@ -40,15 +39,15 @@ export function ProcessingStatus({ uploadId }: { uploadId: string }) {
       } catch {
         if (cancelado) return;
         setErro("Não foi possível verificar o status do processamento.");
-        if (intervalo) clearInterval(intervalo);
+        clearInterval(intervalo);
       }
     }
 
+    const intervalo = setInterval(consultar, 2000);
     consultar();
-    intervalo = setInterval(consultar, 2000);
     return () => {
       cancelado = true;
-      if (intervalo) clearInterval(intervalo);
+      clearInterval(intervalo);
     };
   }, [uploadId, router]);
 
