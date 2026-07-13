@@ -17,6 +17,7 @@ export async function classificarSentimento(
   const resposta = await anthropic.messages.create({
     model: "claude-sonnet-5",
     max_tokens: 100,
+    thinking: { type: "disabled" },
     messages: [
       {
         role: "user",
@@ -37,6 +38,7 @@ export async function resumirModulo(comentarios: string[]): Promise<ResumoIA> {
   const resposta = await anthropic.messages.create({
     model: "claude-sonnet-5",
     max_tokens: 500,
+    thinking: { type: "disabled" },
     messages: [
       {
         role: "user",
