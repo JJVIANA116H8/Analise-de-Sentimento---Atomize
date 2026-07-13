@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { FilterBar } from "@/components/sentimento/FilterBar";
 import { StatCards } from "@/components/sentimento/StatCards";
 import { TrendChart } from "@/components/sentimento/TrendChart";
@@ -71,15 +72,23 @@ export default function ResultadosPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterBar
-        cursos={cursos}
-        cursoSelecionado={cursoSelecionado}
-        moduloSelecionado={moduloSelecionado}
-        periodo={periodo}
-        onCursoChange={setCursoSelecionado}
-        onModuloChange={setModuloSelecionado}
-        onPeriodoChange={setPeriodo}
-      />
+      <div className="flex items-center justify-between">
+        <FilterBar
+          cursos={cursos}
+          cursoSelecionado={cursoSelecionado}
+          moduloSelecionado={moduloSelecionado}
+          periodo={periodo}
+          onCursoChange={setCursoSelecionado}
+          onModuloChange={setModuloSelecionado}
+          onPeriodoChange={setPeriodo}
+        />
+        <Link
+          href="/painel/sentimento/upload"
+          className="shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-background"
+        >
+          Enviar nova planilha
+        </Link>
+      </div>
       {dados.uploadsComErro.length > 0 && (
         <RetryBanner uploadsComErro={dados.uploadsComErro} />
       )}
